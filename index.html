@@ -4,7 +4,11 @@ html,body,#map{height:100%;margin:0}body{font-family:system-ui,sans-serif}#panel
 <body><div id="map"></div><section id="panel"><strong>御殿場市 バス停利用状況</strong><label for="route">表示路線</label><select id="route"></select><label for="mode">人口区分</label><select id="mode"><option>総人口</option><option>10歳代＆70歳以上人口</option></select><div id="legend"></div><div id="counts" aria-live="polite"></div><small>灰色点線：既存の路線GPKG（全線）<br>白色：選択路線に非該当</small><p id="error" role="alert"></p></section><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
 (async function(){
 const colors={'維持路線':'#159447','利用促進候補':'#f39c12','廃止候補':'#e53935','対象外':'#888888','非該当':'#ffffff'};
-const map=L.map('map').setView([35.3,138.93],11);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+const map=L.map('map').setView([35.3,138.93],11);
+const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'});
+const osmMono=L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:20,attribution:'&copy; OpenStreetMap contributors &copy; CARTO'});
+osm.addTo(map);
+L.control.layers({'OSM':osm,'OSM白黒':osmMono},null,{position:'topleft',collapsed:false}).addTo(map);
 const sel=document.getElementById('route'),mode=document.getElementById('mode'),counts=document.getElementById('counts');
 for(const [name,color] of Object.entries(colors)){const e=document.createElement('div'),d=document.createElement('span');d.className='dot';d.style.background=color;e.append(d,document.createTextNode(name));document.getElementById('legend').append(e)}
 try{
