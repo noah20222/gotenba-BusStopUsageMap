@@ -12,7 +12,14 @@ L.geoJSON(data.lines,{style:{color:'#1976d2',weight:1.5,opacity:.95},interactive
  const priority=['維持路線','利用促進候補','廃止候補','対象外'];
  layer.eachLayer(l=>{
   const p=l.feature.properties;
-  const matches=members.map(route=>({route,info:p.by_route?.[route]})).filter(x=>x.info);
+  const normalizeRoute=x=>String(x).normalize('NFKC').replace(/[\s　]/g,'');
+  const stored=p.by_route||{};
+  const matches=members.map(route=>{
+   const actualKey=Object.keys(stored).find(k=>normalizeRoute(k)===normalizeRoute(route));
+   return {route,info:actualKey?stored[actualKey]:null};
+  }).filter(x=>x.info);
+  // 古いJSONで複数路線が単一グループ名のキーになっている場合にも対応
+  if(!matches.length){const actualKey=Object.keys(stored).find(k=>normalizeRoute(k)===normalizeRoute(label));if(actualKey)matches.push({route:label,info:stored[actualKey]});}
   const classes=matches.map(x=>x.info[pop]?.class||'対象外');
   // 複数路線で判定が異なる場合は維持→促進→廃止→対象外の順で代表色を表示。
   const cls=matches.length?(priority.find(c=>classes.includes(c))||'対象外'):'非該当';
@@ -31,5 +38,8 @@ L.geoJSON(data.lines,{style:{color:'#1976d2',weight:1.5,opacity:.95},interactive
   l.bindPopup(box);
  });
  counts.textContent=Object.entries(totals).map(([k,v])=>k+' '+v).join(' / ');
+ if(totals['非該当']===layer.getLayers().length){
+   counts.textContent+=' ／ 注意：選択グループに一致する路線データがありません。data.jsonの路線キーを確認してください。';
+ }
 }
 sel.addEventListener('change',redraw);mode.addEventListener('change',redraw);redraw()}catch(e){document.getElementById('error').textContent=e.message;console.error(e)}})();</script></body></html>
